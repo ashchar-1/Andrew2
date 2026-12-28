@@ -6,8 +6,10 @@
 
     <application
         android:allowBackup="true"
-        android:label="Asistente Pro"
-        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
+        android:label="Andrew"
+        android:theme="@style/Theme.Andrew">
 
         <activity
             android:name=".MainActivity"
@@ -20,7 +22,7 @@
 
         <service
             android:name=".WAListenerService"
-            android:label="Asistente Pro · WhatsApp"
+            android:label="Andrew · Escucha"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>
