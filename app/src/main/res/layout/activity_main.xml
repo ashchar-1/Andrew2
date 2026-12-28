@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B1220">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Asistente Pro · Local"
+            android:textColor="#E6EDF7"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sin Render. Escucha WhatsApp y genera borradores locales."
+            android:textColor="#8FA3BF"
+            android:textSize="13sp"
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
+
+            <Button
+                android:id="@+id/btnPermisoNotif"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Permiso notif." />
+
+            <Button
+                android:id="@+id/btnBateria"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Batería" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtEstadoPermiso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Estado permiso: verificando..."
+            android:textColor="#FACC15"
+            android:textSize="12sp"
+            android:paddingBottom="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="API Key OpenRouter (opcional; si falla usa Pollinations gratis)"
+            android:textColor="#8FA3BF"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edtApiKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="sk-or-v1-..."
+            android:inputType="textPassword"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#475569"
+            android:background="#111A2E"
+            android:padding="10dp"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Chat base para estilo (opcional, se guarda)"
+            android:textColor="#8FA3BF"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edtChatBase"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Pega aquí un historial o carga un .txt"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#475569"
+            android:background="#111A2E"
+            android:padding="10dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+
+            <Button
+                android:id="@+id/btnCargarTxt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Cargar .txt" />
+
+            <Button
+                android:id="@+id/btnLimpiarChatBase"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Limpiar base" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Contacto específico"
+            android:textColor="#8FA3BF"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edtContacto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej: Daniela, Josee..."
+            android:inputType="text"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#475569"
+            android:background="#111A2E"
+            android:padding="10dp"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nuevo mensaje recibido (auto desde notificación o pegado)"
+            android:textColor="#8FA3BF"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edtMensaje"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Esperando WhatsApp o pega el mensaje..."
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#475569"
+            android:background="#111A2E"
+            android:padding="10dp"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🧠 Secuencia actual (Contacto / Yo)"
+            android:textColor="#38BDF8"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtMemoria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="(Vacía)"
+            android:textColor="#94A3B8"
+            android:textSize="12sp"
+            android:background="#111A2E"
+            android:padding="10dp"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+
+            <EditText
+                android:id="@+id/edtYoManual"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="¿Respondiste directo en WhatsApp? Pega aquí..."
+                android:textColor="#E6EDF7"
+                android:textColorHint="#475569"
+                android:background="#111A2E"
+                android:padding="8dp"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnGuardarYo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Yo:" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnLimpiarMemoria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Limpiar secuencia" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Situación (quién es, qué pasa)"
+            android:textColor="#8FA3BF"
+            android:textSize="12sp"
+            android:layout_marginTop="10dp" />
+
+        <EditText
+            android:id="@+id/edtSituacion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej: mi crush, estamos coqueteando..."
+            android:textColor="#E6EDF7"
+            android:textColorHint="#475569"
+            android:background="#111A2E"
+            android:padding="10dp"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Qué quieres lograr"
+            android:textColor="#8FA3BF"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edtObjetivo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej: invitarla a salir, seguir la conversación..."
+            android:textColor="#E6EDF7"
+            android:textColorHint="#475569"
+            android:background="#111A2E"
+            android:padding="10dp"
+            android:layout_marginBottom="10dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tono"
+                    android:textColor="#8FA3BF"
+                    android:textSize="12sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerTono"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#111A2E" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Borradores"
+                    android:textColor="#8FA3BF"
+                    android:textSize="12sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerN"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#111A2E" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/chkChivo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🧢 Modo Chivo 21"
+            android:textColor="#E6EDF7"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/chkTeach"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎓 Enséñame a responder"
+            android:textColor="#E6EDF7"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/chkExplain"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Explicarme por qué funciona"
+            android:textColor="#E6EDF7" />
+
+        <CheckBox
+            android:id="@+id/chkResearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🔍 Investigar en la web"
+            android:textColor="#E6EDF7" />
+
+        <Button
+            android:id="@+id/btnGenerar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Analizar y generar"
+            android:backgroundTint="#38BDF8"
+            android:textColor="#04121F"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtEstado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#94A3B8"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <LinearLayout
+            android:id="@+id/resultadosContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>
