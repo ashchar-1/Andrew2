@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B1220">
+    android:background="@color/bg"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,334 +15,616 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Asistente Pro · Local"
-            android:textColor="#E6EDF7"
-            android:textSize="22sp"
+            android:text="Andrew"
+            android:textColor="@color/text"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Sin Render. Escucha WhatsApp y genera borradores locales."
-            android:textColor="#8FA3BF"
+            android:text="Asistente local · escucha chats específicos y redacta borradores"
+            android:textColor="@color/muted"
             android:textSize="13sp"
-            android:paddingBottom="12dp" />
+            android:paddingBottom="14dp" />
 
-        <LinearLayout
+        <!-- PERMISOS -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingBottom="10dp">
-
-            <Button
-                android:id="@+id/btnPermisoNotif"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Permiso notif." />
-
-            <Button
-                android:id="@+id/btnBateria"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Batería" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/txtEstadoPermiso"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Estado permiso: verificando..."
-            android:textColor="#FACC15"
-            android:textSize="12sp"
-            android:paddingBottom="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="API Key OpenRouter (opcional; si falla usa Pollinations gratis)"
-            android:textColor="#8FA3BF"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/edtApiKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="sk-or-v1-..."
-            android:inputType="textPassword"
-            android:textColor="#E6EDF7"
-            android:textColorHint="#475569"
-            android:background="#111A2E"
-            android:padding="10dp"
-            android:layout_marginBottom="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Chat base para estilo (opcional, se guarda)"
-            android:textColor="#8FA3BF"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/edtChatBase"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Pega aquí un historial o carga un .txt"
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:textColor="#E6EDF7"
-            android:textColorHint="#475569"
-            android:background="#111A2E"
-            android:padding="10dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
-
-            <Button
-                android:id="@+id/btnCargarTxt"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Cargar .txt" />
-
-            <Button
-                android:id="@+id/btnLimpiarChatBase"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Limpiar base" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Contacto específico"
-            android:textColor="#8FA3BF"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/edtContacto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Ej: Daniela, Josee..."
-            android:inputType="text"
-            android:textColor="#E6EDF7"
-            android:textColorHint="#475569"
-            android:background="#111A2E"
-            android:padding="10dp"
-            android:layout_marginBottom="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Nuevo mensaje recibido (auto desde notificación o pegado)"
-            android:textColor="#8FA3BF"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/edtMensaje"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Esperando WhatsApp o pega el mensaje..."
-            android:inputType="textMultiLine"
-            android:minLines="3"
-            android:textColor="#E6EDF7"
-            android:textColorHint="#475569"
-            android:background="#111A2E"
-            android:padding="10dp"
-            android:layout_marginBottom="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="🧠 Secuencia actual (Contacto / Yo)"
-            android:textColor="#38BDF8"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtMemoria"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="(Vacía)"
-            android:textColor="#94A3B8"
-            android:textSize="12sp"
-            android:background="#111A2E"
-            android:padding="10dp"
-            android:layout_marginBottom="6dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
-
-            <EditText
-                android:id="@+id/edtYoManual"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="¿Respondiste directo en WhatsApp? Pega aquí..."
-                android:textColor="#E6EDF7"
-                android:textColorHint="#475569"
-                android:background="#111A2E"
-                android:padding="8dp"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnGuardarYo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Yo:" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/btnLimpiarMemoria"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Limpiar secuencia" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Situación (quién es, qué pasa)"
-            android:textColor="#8FA3BF"
-            android:textSize="12sp"
-            android:layout_marginTop="10dp" />
-
-        <EditText
-            android:id="@+id/edtSituacion"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Ej: mi crush, estamos coqueteando..."
-            android:textColor="#E6EDF7"
-            android:textColorHint="#475569"
-            android:background="#111A2E"
-            android:padding="10dp"
-            android:layout_marginBottom="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Qué quieres lograr"
-            android:textColor="#8FA3BF"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/edtObjetivo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Ej: invitarla a salir, seguir la conversación..."
-            android:textColor="#E6EDF7"
-            android:textColorHint="#475569"
-            android:background="#111A2E"
-            android:padding="10dp"
-            android:layout_marginBottom="10dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="16dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tono"
-                    android:textColor="#8FA3BF"
-                    android:textSize="12sp" />
-
-                <Spinner
-                    android:id="@+id/spinnerTono"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="#111A2E" />
+                    android:text="Permisos"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnPermisoNotif"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/accent"
+                        android:text="Permiso notif."
+                        android:textColor="#04121F" />
+
+                    <Button
+                        android:id="@+id/btnBateria"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/border"
+                        android:text="Batería"
+                        android:textColor="@color/text" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtEstadoPermiso"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Estado permiso: verificando..."
+                    android:textColor="@color/yellow"
+                    android:textSize="12sp" />
             </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FILTROS -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="16dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Borradores"
-                    android:textColor="#8FA3BF"
-                    android:textSize="12sp" />
-
-                <Spinner
-                    android:id="@+id/spinnerN"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="#111A2E" />
+                    android:text="Filtros de escucha"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Marca las apps y escribe los contactos permitidos separados por coma. Si dejas contactos vacío, escucha todos los chats de las apps marcadas."
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <CheckBox
+                            android:id="@+id/chkAppWhatsapp"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/accent"
+                            android:text="WhatsApp"
+                            android:textColor="@color/text" />
+
+                        <CheckBox
+                            android:id="@+id/chkAppWaBusiness"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/accent"
+                            android:text="WhatsApp Business"
+                            android:textColor="@color/text" />
+
+                        <CheckBox
+                            android:id="@+id/chkAppTelegram"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/accent"
+                            android:text="Telegram"
+                            android:textColor="@color/text" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <CheckBox
+                            android:id="@+id/chkAppInstagram"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/accent"
+                            android:text="Instagram"
+                            android:textColor="@color/text" />
+
+                        <CheckBox
+                            android:id="@+id/chkAppMessenger"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/accent"
+                            android:text="Messenger"
+                            android:textColor="@color/text" />
+
+                        <CheckBox
+                            android:id="@+id/chkAppSignal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/accent"
+                            android:text="Signal"
+                            android:textColor="@color/text" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Contactos permitidos (separados por coma)"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/edtFiltroContactos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="Ej: Daniela, Josee, +58412..."
+                    android:inputType="text"
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <Button
+                    android:id="@+id/btnGuardarFiltros"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="@color/accent"
+                    android:text="Guardar filtros"
+                    android:textColor="#04121F" />
+
+                <TextView
+                    android:id="@+id/txtFiltroResumen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text=""
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
             </LinearLayout>
-        </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <CheckBox
-            android:id="@+id/chkChivo"
+        <!-- CONFIG IA -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🧢 Modo Chivo 21"
-            android:textColor="#E6EDF7"
-            android:checked="true" />
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp">
 
-        <CheckBox
-            android:id="@+id/chkTeach"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Configuración IA"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="API Key OpenRouter (opcional; si falla usa Pollinations gratis)"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/edtApiKey"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="sk-or-v1-..."
+                    android:inputType="textPassword"
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Chat base para estilo (opcional, se guarda)"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/edtChatBase"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="Pega aquí un historial o carga un .txt"
+                    android:inputType="textMultiLine"
+                    android:minLines="2"
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnCargarTxt"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/border"
+                        android:text="Cargar .txt"
+                        android:textColor="@color/text" />
+
+                    <Button
+                        android:id="@+id/btnLimpiarChatBase"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/border"
+                        android:text="Limpiar base"
+                        android:textColor="@color/text" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- MENSAJE Y MEMORIA -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🎓 Enséñame a responder"
-            android:textColor="#E6EDF7"
-            android:checked="true" />
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp">
 
-        <CheckBox
-            android:id="@+id/chkExplain"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Mensaje y memoria"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Contacto específico"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/edtContacto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="Ej: Daniela, Josee..."
+                    android:inputType="text"
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Nuevo mensaje recibido"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/edtMensaje"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="Esperando notificación o pega el mensaje..."
+                    android:inputType="textMultiLine"
+                    android:minLines="3"
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="🧠 Secuencia actual (Contacto / Yo)"
+                    android:textColor="@color/accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtMemoria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:padding="10dp"
+                    android:text="(Vacía)"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/edtYoManual"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_input"
+                        android:hint="¿Respondiste directo? Pega aquí..."
+                        android:padding="10dp"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/muted"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnGuardarYo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="@color/accent"
+                        android:text="Yo:"
+                        android:textColor="#04121F" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnLimpiarMemoria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="@color/border"
+                    android:text="Limpiar secuencia"
+                    android:textColor="@color/text" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- GENERAR -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Explicarme por qué funciona"
-            android:textColor="#E6EDF7" />
+            android:layout_marginBottom="20dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp">
 
-        <CheckBox
-            android:id="@+id/chkResearch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="🔍 Investigar en la web"
-            android:textColor="#E6EDF7" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-        <Button
-            android:id="@+id/btnGenerar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Analizar y generar"
-            android:backgroundTint="#38BDF8"
-            android:textColor="#04121F"
-            android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Generar respuesta"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/txtEstado"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textColor="#94A3B8"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Situación (quién es, qué pasa)"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
 
-        <LinearLayout
-            android:id="@+id/resultadosContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+                <EditText
+                    android:id="@+id/edtSituacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="Ej: mi crush, estamos coqueteando..."
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Qué quieres lograr"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/edtObjetivo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="Ej: invitarla a salir..."
+                    android:padding="12dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Tono"
+                            android:textColor="@color/muted"
+                            android:textSize="12sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerTono"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Borradores"
+                            android:textColor="@color/muted"
+                            android:textSize="12sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerN"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/chkChivo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:buttonTint="@color/accent"
+                    android:checked="true"
+                    android:text="🧢 Modo Chivo 21"
+                    android:textColor="@color/text" />
+
+                <CheckBox
+                    android:id="@+id/chkTeach"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/accent"
+                    android:checked="true"
+                    android:text="🎓 Enséñame a responder"
+                    android:textColor="@color/text" />
+
+                <CheckBox
+                    android:id="@+id/chkExplain"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/accent"
+                    android:text="Explicarme por qué funciona"
+                    android:textColor="@color/text" />
+
+                <CheckBox
+                    android:id="@+id/chkResearch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/accent"
+                    android:text="🔍 Investigar en la web"
+                    android:textColor="@color/text" />
+
+                <Button
+                    android:id="@+id/btnGenerar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/accent"
+                    android:text="Analizar y generar"
+                    android:textColor="#04121F"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtEstado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text=""
+                    android:textColor="@color/muted" />
+
+                <LinearLayout
+                    android:id="@+id/resultadosContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>
