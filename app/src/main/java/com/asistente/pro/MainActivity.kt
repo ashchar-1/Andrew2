@@ -34,9 +34,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var edtSituacion: EditText
     private lateinit var edtObjetivo: EditText
     private lateinit var edtYoManual: EditText
+    private lateinit var edtFiltroContactos: EditText
     private lateinit var txtMemoria: TextView
     private lateinit var txtEstadoPermiso: TextView
     private lateinit var txtEstado: TextView
+    private lateinit var txtFiltroResumen: TextView
     private lateinit var resultadosContainer: LinearLayout
     private lateinit var spinnerTono: Spinner
     private lateinit var spinnerN: Spinner
@@ -45,6 +47,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var chkExplain: CheckBox
     private lateinit var chkResearch: CheckBox
     private lateinit var btnGenerar: Button
+
+    private lateinit var chkAppWhatsapp: CheckBox
+    private lateinit var chkAppWaBusiness: CheckBox
+    private lateinit var chkAppTelegram: CheckBox
+    private lateinit var chkAppInstagram: CheckBox
+    private lateinit var chkAppMessenger: CheckBox
+    private lateinit var chkAppSignal: CheckBox
 
     private lateinit var memoria: StringBuilder
     private val handler = Handler(Looper.getMainLooper())
@@ -66,9 +75,11 @@ class MainActivity : AppCompatActivity() {
         edtSituacion = findViewById(R.id.edtSituacion)
         edtObjetivo = findViewById(R.id.edtObjetivo)
         edtYoManual = findViewById(R.id.edtYoManual)
+        edtFiltroContactos = findViewById(R.id.edtFiltroContactos)
         txtMemoria = findViewById(R.id.txtMemoria)
         txtEstadoPermiso = findViewById(R.id.txtEstadoPermiso)
         txtEstado = findViewById(R.id.txtEstado)
+        txtFiltroResumen = findViewById(R.id.txtFiltroResumen)
         resultadosContainer = findViewById(R.id.resultadosContainer)
         spinnerTono = findViewById(R.id.spinnerTono)
         spinnerN = findViewById(R.id.spinnerN)
@@ -77,6 +88,13 @@ class MainActivity : AppCompatActivity() {
         chkExplain = findViewById(R.id.chkExplain)
         chkResearch = findViewById(R.id.chkResearch)
         btnGenerar = findViewById(R.id.btnGenerar)
+
+        chkAppWhatsapp = findViewById(R.id.chkAppWhatsapp)
+        chkAppWaBusiness = findViewById(R.id.chkAppWaBusiness)
+        chkAppTelegram = findViewById(R.id.chkAppTelegram)
+        chkAppInstagram = findViewById(R.id.chkAppInstagram)
+        chkAppMessenger = findViewById(R.id.chkAppMessenger)
+        chkAppSignal = findViewById(R.id.chkAppSignal)
 
         spinnerTono.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, tonos)
         spinnerN.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("1", "2", "3", "4", "5"))
@@ -89,6 +107,25 @@ class MainActivity : AppCompatActivity() {
         actualizarMemoriaUI()
 
         humanizadorPrompt = cargarHumanizador()
+
+        cargarFiltros()
+
+        val filtroListener = CompoundButton.OnCheckedChangeListener { _, _ -> guardarFiltros() }
+        chkAppWhatsapp.setOnCheckedChangeListener(filtroListener)
+        chkAppWaBusiness.setOnCheckedChangeListener(filtroListener)
+        chkAppTelegram.setOnCheckedChangeListener(filtroListener)
+        chkAppInstagram.setOnCheckedChangeListener(filtroListener)
+        chkAppMessenger.setOnCheckedChangeListener(filtroListener)
+        chkAppSignal.setOnCheckedChangeListener(filtroListener)
+
+        edtFiltroContactos.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) guardarFiltros()
+        }
+
+        findViewById<Button>(R.id.btnGuardarFiltros).setOnClickListener {
+            guardarFiltros()
+            Toast.makeText(this, "Filtros guardados", Toast.LENGTH_SHORT).show()
+        }
 
         findViewById<Button>(R.id.btnPermisoNotif).setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -142,6 +179,44 @@ class MainActivity : AppCompatActivity() {
         }, 1000)
     }
 
+    private fun cargarFiltros() {
+        val prefs = getSharedPreferences("asistente_prefs", Context.MODE_PRIVATE)
+        val apps = prefs.getStringSet("allowed_apps", null)
+            ?: setOf("com.whatsapp", "com.whatsapp.w4b")
+        chkAppWhatsapp.isChecked = apps.contains("com.whatsapp")
+        chkAppWaBusiness.isChecked = apps.contains("com.whatsapp.w4b")
+        chkAppTelegram.isChecked = apps.contains("org.telegram.messenger")
+        chkAppInstagram.isChecked = apps.contains("com.instagram.android")
+        chkAppMessenger.isChecked = apps.contains("com.facebook.orca")
+        chkAppSignal.isChecked = apps.contains("org.thoughtcrime.securesms")
+        edtFiltroContactos.setText(prefs.getString("allowed_contacts", ""))
+        actualizarResumenFiltros()
+    }
+
+    private fun guardarFiltros() {
+        val prefs = getSharedPreferences("asistente_prefs", Context.MODE_PRIVATE)
+        val set = mutableSetOf<String>()
+        if (chkAppWhatsapp.isChecked) set.add("com.whatsapp")
+        if (chkAppWaBusiness.isChecked) set.add("com.whatsapp.w4b")
+        if (chkAppTelegram.isChecked) set.add("org.telegram.messenger")
+        if (chkAppInstagram.isChecked) set.add("com.instagram.android")
+        if (chkAppMessenger.isChecked) set.add("com.facebook.orca")
+        if (chkAppSignal.isChecked) set.add("org.thoughtcrime.securesms")
+        prefs.edit().putStringSet("allowed_apps", set).apply()
+        prefs.edit().putString("allowed_contacts", edtFiltroContactos.text.toString().trim()).apply()
+        actualizarResumenFiltros()
+    }
+
+    private fun actualizarResumenFiltros() {
+        val count = listOf(
+            chkAppWhatsapp, chkAppWaBusiness, chkAppTelegram,
+            chkAppInstagram, chkAppMessenger, chkAppSignal
+        ).count { it.isChecked }
+        val contactos = edtFiltroContactos.text.toString().trim()
+        val cTxt = if (contactos.isEmpty()) "todos los chats" else contactos
+        txtFiltroResumen.text = "Escuchando: $count app(s) · $cTxt"
+    }
+
     override fun onResume() {
         super.onResume()
         actualizarEstadoPermiso()
@@ -156,6 +231,7 @@ class MainActivity : AppCompatActivity() {
             .putString("chat_base", edtChatBase.text.toString())
             .putString("memoria", memoria.toString())
             .apply()
+        guardarFiltros()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -405,7 +481,7 @@ $explainBlock"""
                 setRequestProperty("Authorization", "Bearer $apiKey")
                 setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("HTTP-Referer", "https://android.local")
-                setRequestProperty("X-Title", "Asistente Pro Android")
+                setRequestProperty("X-Title", "Andrew Android")
                 doOutput = true
             }
             val body = JSONObject().apply {
@@ -576,7 +652,7 @@ $explainBlock"""
     private fun agregarTarjeta(titulo: String, contenido: String, esLeccion: Boolean) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF111A2E.toInt())
+            setBackgroundColor(0xFF0B1220.toInt())
             setPadding(24, 24, 24, 24)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -606,7 +682,7 @@ $explainBlock"""
     private fun agregarTarjetaBorrador(borrador: String, index: Int) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF111A2E.toInt())
+            setBackgroundColor(0xFF0B1220.toInt())
             setPadding(24, 24, 24, 24)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -625,7 +701,7 @@ $explainBlock"""
             setText(borrador)
             setTextColor(0xFFE6EDF7.toInt())
             setHintTextColor(0xFF475569.toInt())
-            setBackgroundColor(0xFF0B1220.toInt())
+            setBackgroundColor(0xFF111A2E.toInt())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             minLines = 2
             setPadding(16, 16, 16, 16)
