@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -107,10 +109,11 @@ class MainActivity : AppCompatActivity() {
         actualizarMemoriaUI()
 
         humanizadorPrompt = cargarHumanizador()
-
         cargarFiltros()
 
-        val filtroListener = CompoundButton.OnCheckedChangeListener { _, _ -> guardarFiltros() }
+        val filtroListener = CompoundButton.OnCheckedChangeListener { _, _ ->
+            guardarFiltros()
+        }
         chkAppWhatsapp.setOnCheckedChangeListener(filtroListener)
         chkAppWaBusiness.setOnCheckedChangeListener(filtroListener)
         chkAppTelegram.setOnCheckedChangeListener(filtroListener)
@@ -177,6 +180,22 @@ class MainActivity : AppCompatActivity() {
                 handler.postDelayed(this, 2000)
             }
         }, 1000)
+    }
+
+    private fun limpiarTextoIA(raw: String?): String? {
+        val t = raw?.trim().orEmpty()
+        if (t.isEmpty()) return null
+        val low = t.lowercase()
+        if (low == "null" || low == "undefined" || low == "none" || low == "error") return null
+        return t
+    }
+
+    private fun fondoRedondeado(color: Int, radio: Float = 14f): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radio
+            setColor(color)
+        }
     }
 
     private fun cargarFiltros() {
@@ -332,7 +351,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun aplicarNuevosMensajes(nuevos: List<JSONObject>) {
-        val bloque = nuevos.map { it.optString("text", "").trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        val bloque = nuevos.map { it.optString("text", "").trim() }
+            .filter { it.isNotEmpty() && it.lowercase() != "null" }
+            .joinToString("\n")
         if (bloque.isNotEmpty()) {
             val actual = edtMensaje.text.toString().trim()
             edtMensaje.setText(if (actual.isEmpty()) bloque else "$actual\n$bloque")
@@ -385,19 +406,25 @@ class MainActivity : AppCompatActivity() {
                     "$prompt\n\nInfo web:\n" + fuentes.joinToString("\n") { "[${it.first}] ${it.second}" }
                 } else prompt
 
-                val respuesta = withContext(Dispatchers.IO) {
+                val respuestaRaw = withContext(Dispatchers.IO) {
                     pedirIA(promptFinal, apiKey)
                 }
+                val respuesta = limpiarTextoIA(respuestaRaw)
 
                 if (respuesta != null) {
                     val parsed = parsearRespuesta(respuesta, explain, teach)
-                    mostrarResultados(parsed)
-                    edtMensaje.setText("")
-                    txtEstado.text = "Listo. Edita, copia o envía."
-                } else {
-                    mostrarFallbackLocal(objetivo, tono, n, chivo, teach, explain, contacto)
-                    txtEstado.text = "IA no disponible; borradores locales."
+                    @Suppress("UNCHECKED_CAST")
+                    val drafts = parsed["drafts"] as List<String>
+                    if (drafts.isNotEmpty()) {
+                        mostrarResultados(parsed)
+                        edtMensaje.setText("")
+                        txtEstado.text = "Listo. Edita, copia o envía."
+                        return@launch
+                    }
                 }
+
+                mostrarFallbackLocal(objetivo, tono, n, chivo, teach, explain, contacto)
+                txtEstado.text = "IA ocupada; borradores locales generados."
             } catch (e: Exception) {
                 mostrarFallbackLocal(objetivo, tono, n, chivo, teach, explain, contacto)
                 txtEstado.text = "Error: ${e.message}. Borradores locales."
@@ -465,10 +492,10 @@ $explainBlock"""
 
     private fun pedirIA(prompt: String, apiKey: String): String? {
         if (apiKey.isNotBlank()) {
-            val r = tryOpenRouter(prompt, apiKey)
-            if (!r.isNullOrBlank()) return r
+            val r = limpiarTextoIA(tryOpenRouter(prompt, apiKey))
+            if (r != null) return r
         }
-        return tryPollinations(prompt)
+        return limpiarTextoIA(tryPollinations(prompt))
     }
 
     private fun tryOpenRouter(prompt: String, apiKey: String): String? {
@@ -506,9 +533,12 @@ $explainBlock"""
             val resp = conn.inputStream.bufferedReader().use { it.readText() }
             conn.disconnect()
             val json = JSONObject(resp)
-            json.optJSONArray("choices")?.optJSONObject(0)
-                ?.optJSONObject("message")?.optString("content")?.trim()
-                ?.takeIf { it.isNotEmpty() }
+            if (json.has("error") && !json.isNull("error")) return null
+            val choices = json.optJSONArray("choices") ?: return null
+            val first = choices.optJSONObject(0) ?: return null
+            val msg = first.optJSONObject("message") ?: return null
+            if (!msg.has("content") || msg.isNull("content")) return null
+            limpiarTextoIA(msg.optString("content"))
         } catch (_: Exception) {
             null
         }
@@ -524,6 +554,7 @@ $explainBlock"""
                     readTimeout = 60000
                     setRequestProperty("Content-Type", "application/json")
                     setRequestProperty("Referer", "https://android.local")
+                    setRequestProperty("User-Agent", "Mozilla/5.0")
                     doOutput = true
                 }
                 val body = JSONObject().apply {
@@ -542,14 +573,56 @@ $explainBlock"""
                 }
                 val resp = conn.inputStream.bufferedReader().use { it.readText() }
                 conn.disconnect()
-                val json = JSONObject(resp)
-                val text = json.optJSONArray("choices")?.optJSONObject(0)
-                    ?.optJSONObject("message")?.optString("content")?.trim()
-                    ?: json.optString("response").trim()
-                if (text.isNotEmpty()) return text
+
+                val trimmed = resp.trim()
+                if (!trimmed.startsWith("{")) {
+                    val plain = limpiarTextoIA(trimmed)
+                    if (plain != null) return plain
+                    continue
+                }
+
+                val json = JSONObject(trimmed)
+                val choices = json.optJSONArray("choices")
+                val first = choices?.optJSONObject(0)
+                val msg = first?.optJSONObject("message")
+
+                val candidate1 = if (msg != null && msg.has("content") && !msg.isNull("content")) {
+                    msg.optString("content")
+                } else null
+
+                val candidate2 = if (json.has("response") && !json.isNull("response")) {
+                    json.optString("response")
+                } else null
+
+                val text = limpiarTextoIA(candidate1) ?: limpiarTextoIA(candidate2)
+                if (text != null) return text
             } catch (_: Exception) {
             }
         }
+
+        // Respaldo extra: endpoint GET directo de Pollinations
+        try {
+            val encoded = URLEncoder.encode(prompt.takeLast(1200), "UTF-8")
+            val url = URL("https://text.pollinations.ai/$encoded")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 60000
+                readTimeout = 60000
+                setRequestProperty("User-Agent", "Mozilla/5.0")
+                setRequestProperty("Referer", "https://android.local")
+            }
+            val code = conn.responseCode
+            if (code in 200..299) {
+                val resp = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+                val clean = limpiarTextoIA(resp)
+                if (clean != null) return clean
+            } else {
+                conn.disconnect()
+            }
+        } catch (_: Exception) {
+        }
+
         return null
     }
 
@@ -594,7 +667,7 @@ $explainBlock"""
         val draftsBlock = draftsM?.groupValues?.getOrNull(1)?.trim() ?: limpio
         val drafts = draftsBlock.split(Regex("\\n?-{3,}\\n?"))
             .map { it.replace(Regex("^Borrador\\s*\\d+\\s*[:.]\\s*", RegexOption.IGNORE_CASE), "").trim() }
-            .filter { it.isNotEmpty() }
+            .filter { it.isNotEmpty() && it.lowercase() != "null" }
         val lesson = if (wantTeach) teachM?.groupValues?.getOrNull(1)?.trim().orEmpty() else ""
         val explanation = if (wantExplain) explainM?.groupValues?.getOrNull(1)?.trim().orEmpty() else ""
 
@@ -623,8 +696,9 @@ $explainBlock"""
         objetivo: String, tono: String, n: Int, chivo: Boolean,
         teach: Boolean, explain: Boolean, contacto: String
     ) {
+        val objLimpio = if (objetivo.lowercase() == "null") "" else objetivo.lowercase()
         val raw = listOf(
-            "tranqui, ya te digo... ${objetivo.lowercase().ifBlank { "dejame ver y te escribo" }}",
+            "tranqui, ya te digo... ${objLimpio.ifBlank { "dejame ver y te escribo" }}",
             "si vale, suena bien. lo vemos ${if (chivo) "al rato" else "en un momento"} xd",
             "entiendo, entonces ${if (tono == "coqueto") "cuando quieras seguimos hablando 😏" else "me avisas cuando estes listo"}",
             "dale, quedamos asi y me confirmas",
@@ -652,7 +726,7 @@ $explainBlock"""
     private fun agregarTarjeta(titulo: String, contenido: String, esLeccion: Boolean) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF0B1220.toInt())
+            background = fondoRedondeado(0xFF0B1220.toInt(), 16f)
             setPadding(24, 24, 24, 24)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -664,7 +738,7 @@ $explainBlock"""
             text = titulo
             setTextColor(if (esLeccion) 0xFFFACC15.toInt() else 0xFF38BDF8.toInt())
             textSize = 15f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTypeface(typeface, Typeface.BOLD)
         }
 
         val tvContent = TextView(this).apply {
@@ -682,7 +756,7 @@ $explainBlock"""
     private fun agregarTarjetaBorrador(borrador: String, index: Int) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF0B1220.toInt())
+            background = fondoRedondeado(0xFF0B1220.toInt(), 16f)
             setPadding(24, 24, 24, 24)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -694,17 +768,17 @@ $explainBlock"""
             text = "Borrador ${index + 1} (editable)"
             setTextColor(0xFF38BDF8.toInt())
             textSize = 15f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTypeface(typeface, Typeface.BOLD)
         }
 
         val edtBorrador = EditText(this).apply {
             setText(borrador)
             setTextColor(0xFFE6EDF7.toInt())
             setHintTextColor(0xFF475569.toInt())
-            setBackgroundColor(0xFF111A2E.toInt())
+            background = fondoRedondeado(0xFF111A2E.toInt(), 12f)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             minLines = 2
-            setPadding(16, 16, 16, 16)
+            setPadding(20, 20, 20, 20)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -712,39 +786,40 @@ $explainBlock"""
         }
 
         var ultimoRegistrado = ""
+        lateinit var btnUsado: Button
 
         fun registrar(valor: String, botonUsado: Button) {
             val limpio = valor.trim()
-            if (limpio.isEmpty() || limpio == ultimoRegistrado) return
+            if (limpio.isEmpty() || limpio.lowercase() == "null" || limpio == ultimoRegistrado) return
             agregarMemoria("Yo: $limpio")
             ultimoRegistrado = limpio
             botonUsado.text = "Guardado ✅"
             botonUsado.isEnabled = false
         }
 
-        val row = LinearLayout(this).apply {
+        fun crearBoton(texto: String, bgColor: Int, textColor: Int, onClick: () -> Unit): Button {
+            return Button(this).apply {
+                this.text = texto
+                isAllCaps = false
+                setTextColor(textColor)
+                textSize = 12f
+                maxLines = 1
+                background = fondoRedondeado(bgColor, 12f)
+                setPadding(8, 10, 8, 10)
+                layoutParams = LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                ).apply { setMargins(4, 0, 4, 0) }
+                setOnClickListener { onClick() }
+            }
+        }
+
+        val row1 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
-
-        fun crearBoton(texto: String, bgColor: Int, textColor: Int, onClick: () -> Unit): Button {
-            return Button(this).apply {
-                this.text = texto
-                setBackgroundColor(bgColor)
-                setTextColor(textColor)
-                textSize = 11f
-                setPadding(10, 8, 10, 8)
-                layoutParams = LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
-                ).apply { setMargins(2, 0, 2, 0) }
-                setOnClickListener { onClick() }
-            }
-        }
-
-        lateinit var btnUsado: Button
 
         val btnCopiar = crearBoton("Copiar", 0xFF334155.toInt(), 0xFFE6EDF7.toInt()) {
             val v = edtBorrador.text.toString().trim()
@@ -773,6 +848,18 @@ $explainBlock"""
             registrar(v, btnUsado)
         }
 
+        row1.addView(btnCopiar)
+        row1.addView(btnWA)
+        row1.addView(btnTG)
+
+        val row2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 8, 0, 0) }
+        }
+
         val btnShare = crearBoton("Compartir", 0xFF334155.toInt(), 0xFFE6EDF7.toInt()) {
             val v = edtBorrador.text.toString().trim()
             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -783,20 +870,17 @@ $explainBlock"""
             registrar(v, btnUsado)
         }
 
-        val btnUsadoFinal = crearBoton("✅ Usé este", 0xFFFACC15.toInt(), 0xFF422006.toInt()) {
+        btnUsado = crearBoton("✅ Usé este", 0xFFFACC15.toInt(), 0xFF422006.toInt()) {
             registrar(edtBorrador.text.toString(), btnUsado)
         }
-        btnUsado = btnUsadoFinal
 
-        row.addView(btnCopiar)
-        row.addView(btnWA)
-        row.addView(btnTG)
-        row.addView(btnShare)
-        row.addView(btnUsado)
+        row2.addView(btnShare)
+        row2.addView(btnUsado)
 
         card.addView(tvTitle)
         card.addView(edtBorrador)
-        card.addView(row)
+        card.addView(row1)
+        card.addView(row2)
         resultadosContainer.addView(card)
     }
 }
