@@ -13,33 +13,41 @@ class WAListenerService : NotificationListenerService() {
     companion object {
         val incomingQueue = CopyOnWriteArrayList<JSONObject>()
         private val recentFirms = HashSet<String>()
-        var soloContacto: String = ""
+    }
+
+    private fun allowedPackages(): Set<String> {
+        val prefs = getSharedPreferences("asistente_prefs", MODE_PRIVATE)
+        return prefs.getStringSet("allowed_apps", null)
+            ?: setOf("com.whatsapp", "com.whatsapp.w4b")
+    }
+
+    private fun allowedContacts(): List<String> {
+        val prefs = getSharedPreferences("asistente_prefs", MODE_PRIVATE)
+        val raw = prefs.getString("allowed_contacts", "") ?: ""
+        return raw.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
         val pkg = sbn.packageName ?: return
-        if (pkg != "com.whatsapp" && pkg != "com.whatsapp.w4b") return
+        if (!allowedPackages().contains(pkg)) return
 
         val notification = sbn.notification ?: return
-        val flags = notification.flags
-        if ((flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+        if ((notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
 
         val extras = notification.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         if (title.isEmpty()) return
-        if (title.equals("WhatsApp", ignoreCase = true)) return
+        if (title.equals("WhatsApp", ignoreCase = true) || title.equals("Telegram", ignoreCase = true)) return
 
-        if (soloContacto.isNotBlank() && !title.lowercase().contains(soloContacto.lowercase())) {
-            return
-        }
+        val contacts = allowedContacts()
+        if (contacts.isNotEmpty() && contacts.none { title.lowercase().contains(it) }) return
 
         val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
         val normalText = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
 
         val mensajes = mutableListOf<String>()
-
         if (!lines.isNullOrEmpty()) {
             for (l in lines) {
                 val s = l?.toString()?.trim().orEmpty()
@@ -54,7 +62,7 @@ class WAListenerService : NotificationListenerService() {
             val text = raw.removePrefix("$title:").trim()
             if (text.isEmpty()) continue
 
-            val firma = "${sbn.key}|$text"
+            val firma = "${sbn.key}|$pkg|$text"
             if (recentFirms.contains(firma)) continue
             recentFirms.add(firma)
             if (recentFirms.size > 300) {
@@ -66,6 +74,7 @@ class WAListenerService : NotificationListenerService() {
                 .put("id", System.currentTimeMillis())
                 .put("from", title)
                 .put("text", text)
+                .put("package", pkg)
                 .put("time", System.currentTimeMillis())
 
             incomingQueue.add(item)
